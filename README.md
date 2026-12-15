@@ -84,6 +84,10 @@ git-agent-history handoff post TASK --from codex --to claude-code --status revie
 
 Writes are pushed right away. See [docs/handoff.md](docs/handoff.md) for the model and for instructions to give your agents.
 
+For a task shared by **specific conversations**, use [session-handoff](docs/session-handoff.md).
+It addresses each note to a device, agent and full session ID. It supports a private archive
+or a per-task SSH exchange. A new device can opt into `init --handoff-only` to skip transcript collection.
+
 ## Supported agents
 
 | Agent | What is backed up |

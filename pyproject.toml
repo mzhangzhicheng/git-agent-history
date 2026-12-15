@@ -27,6 +27,7 @@ zstd = ["zstandard"]
 
 [project.scripts]
 git-agent-history = "git_agent_history.cli:main"
+session-handoff = "git_agent_history.session_handoff:main"
 
 [project.urls]
 Homepage = "https://github.com/mzhangzhicheng/git-agent-history"

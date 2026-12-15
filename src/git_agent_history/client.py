@@ -129,8 +129,13 @@ class Client:
 
     # -- init -------------------------------------------------------------------
     def init(self, repo=None, device=None, label=None, agents=None, homes=None, secrets_mode='redact',
-             offline=False, create=False, trust_remote=False):
+             offline=False, create=False, trust_remote=False, handoff_only=False):
+        if handoff_only and (agents or homes):
+            raise ValueError('--handoff-only cannot be combined with agent or home options')
         if self.cfg:
+            if handoff_only and self.cfg.get('agents'):
+                raise ValueError('This device already backs up conversations. Use a separate --state-dir '
+                                 'for a handoff-only device.')
             if device and device != self.cfg['device']:
                 raise ValueError('This state directory is already registered as %s; use another '
                                  '--state-dir for a second environment' % self.cfg['device'])
@@ -153,7 +158,7 @@ class Client:
         if github_repo and not offline:
             self.check_github_private(github_repo)
 
-        agents_cfg = self._agents_config(agents, homes or {})
+        agents_cfg = {} if handoff_only else self._agents_config(agents, homes or {})
         self.state.mkdir(parents=True, exist_ok=True)
         try:
             self.state.chmod(0o700)
@@ -181,6 +186,8 @@ class Client:
                         label=label or device, remote=url, github_repo=github_repo,
                         privacy='github' if github_repo else 'trusted', branch=branch,
                         agents=agents_cfg, secrets=secrets_mode, push=not offline, created_at=now())
+        if handoff_only:
+            self.cfg['prompt_docs'] = False
         write_json(self.config_path, self.cfg)
         self.require_config()
         for key, value in (('user.name', 'git-agent-history'), ('user.email', 'git-agent-history@localhost'),
@@ -212,11 +219,27 @@ class Client:
         if info.get('nameWithOwner', '').lower() != github_repo.lower() or not info.get('isPrivate'):
             raise ValueError('Refusing to upload: %s must be a private repository' % github_repo)
 
-    def verify_private(self):
+    def check_remote(self):
+        """The fetch and push URLs must point to the registered archive."""
         self.require_config()
         origin = self.git('remote', 'get-url', 'origin').stdout.strip()
-        if origin != self.cfg['remote']:
+        destinations = self.git('remote', 'get-url', '--push', '--all', 'origin').stdout.splitlines()
+        if origin != self.cfg['remote'] or not destinations:
             raise ValueError('The history repository remote changed unexpectedly; refusing to push')
+        if self.cfg.get('privacy') == 'github':
+            match = _GITHUB.fullmatch(origin)
+            if not match or match.group(1).lower() != self.cfg['github_repo'].lower():
+                raise ValueError('The configured GitHub repository does not match the remote')
+        for destination in destinations:
+            if destination == origin:
+                continue
+            match = _GITHUB.fullmatch(destination)
+            if (self.cfg.get('privacy') != 'github' or not match
+                    or match.group(1).lower() != self.cfg['github_repo'].lower()):
+                raise ValueError('Unexpected push destination for the history repository')
+
+    def verify_private(self):
+        self.check_remote()
         if self.cfg.get('privacy') == 'github':
             self.check_github_private(self.cfg['github_repo'])
         elif self.cfg.get('privacy') != 'trusted':

@@ -59,6 +59,8 @@ def build_parser():
     p.add_argument('--repo', help='OWNER/NAME on GitHub, or any git URL')
     p.add_argument('--device', help='device ID (default: hostname plus a random suffix)')
     p.add_argument('--label', help='human-readable name for this environment')
+    p.add_argument('--handoff-only', action='store_true',
+                   help='register a new device for handoffs without collecting local conversations')
     p.add_argument('--agents', help='comma-separated: ' + ', '.join(sorted(adapters.ADAPTERS)) +
                                     ' (default: every agent whose home exists)')
     p.add_argument('--codex-home', help='Codex home (default: $CODEX_HOME or ~/.codex)')
@@ -155,7 +157,8 @@ def dispatch(args):
         homes = {'codex': args.codex_home, 'claude-code': args.claude_home, 'deepseek-harness': args.dsh_home}
         agents = [a.strip() for a in args.agents.split(',') if a.strip()] if args.agents else None
         return client.init(args.repo, args.device, args.label, agents, {k: v for k, v in homes.items() if v},
-                           args.secrets, args.offline, args.create, args.trust_remote)
+                           args.secrets, args.offline, args.create, args.trust_remote,
+                           handoff_only=args.handoff_only)
     if action == 'devices':
         return client.devices()
     if action in ('restore', 'export'):

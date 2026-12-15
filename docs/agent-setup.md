@@ -13,6 +13,10 @@ with it. Do the steps yourself instead of only explaining them. Every command pr
 
 ## Set up
 
+For a request to pair specific sessions, follow [session-handoff.md](session-handoff.md).
+Reuse an existing history configuration. For a new device that should exchange notes only,
+use `init --handoff-only`. The regular setup below collects conversations.
+
 1. **Check the tools.** Make sure Python 3.9+, `git` and `gh` are installed; install missing ones if you can. Then run `gh auth status || gh auth login --hostname github.com --web` and `gh auth setup-git`.
 2. **Install.** Run `pipx install git+https://github.com/mzhangzhicheng/git-agent-history`. If pipx is missing, clone the repository to a persistent folder and use `<clone>/bin/git-agent-history`. Check `--help` before using a flag.
 3. **On a container or cloud instance,** put the state directory on the persistent disk. Ask the user if unsure which path survives a rebuild. Then run `export GIT_AGENT_HISTORY_HOME=<persistent path>/.git-agent-history`, or pass `--state-dir` to every command.

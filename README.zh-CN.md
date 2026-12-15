@@ -79,6 +79,9 @@ git-agent-history handoff post 任务ID --from codex --to claude-code --status r
 
 写入会立即推送。模型说明和给 Agent 的使用说明见 [docs/handoff.md](docs/handoff.md)。
 
+要让**指定的几个会话**协作，使用 [session-handoff](docs/session-handoff.md)。每条消息都指定设备、Agent 和完整会话 ID。
+任务可以通过私有归档或 SSH 交接。新设备若只需要收发任务，可用 `init --handoff-only` 跳过本机对话采集。
+
 ## 支持的 Agent
 
 | Agent | 备份的内容 |

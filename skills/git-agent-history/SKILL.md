@@ -41,6 +41,11 @@ history repository (see `docs/prompts.md`).
 
 ## Handoffs
 
+When the user names specific conversations or provides a session-mail task ID, follow
+`docs/session-handoff.md`. Use `session-handoff address` in the intended conversation and
+read only its explicitly named task. The role-wide commands below are for the separate
+role-based handoff workflow.
+
 Agents on different machines pass tasks through the same repository. Follow `docs/handoff.md`.
 In short:
 
